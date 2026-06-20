@@ -1,98 +1,93 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState } from "react";
+import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import ServicesScreen from "./services"; 
+import IdentifyScreen from "./identity"; // 1. Импортируем новый экран
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function Home() {
+  const [currentScreen, setCurrentScreen] = useState("home");
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
+  if (currentScreen === "loading") {
     return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+      <View style={[styles.container, { justifyContent: "center", alignItems: "center" }]}>
+        <ActivityIndicator size="large" color="#E50012" />
+        <Text style={{ marginTop: 15, color: "#666", fontSize: 16 }}>Загрузка Госуслуг...</Text>
+      </View>
     );
   }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
+  // 2. Обработка экрана удостоверения личности (при клике "назад" вернет на gosuslugi)
+  if (currentScreen === "identify") {
+    return (
+      <IdentifyScreen onBack={() => setCurrentScreen("gosuslugi")} />
+    );
+  }
+
+  // 3. Передаем в ServicesScreen обработчик открытия удостоверения
+  if (currentScreen === "gosuslugi") {
+    return (
+      <ServicesScreen 
+        onBack={() => setCurrentScreen("home")} 
+        onSelectIdentity={() => setCurrentScreen("identify")} 
+      />
+    );
+  }
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    // ... код главной страницы Kaspi (остается без изменений) ...
+    <View style={styles.container}>
+      <View style={styles.searchRow}>
+        <View style={styles.searchBox}>
+          <Ionicons name="search" size={18} color="#999" />
+          <Text style={styles.searchText}>Поиск по Kaspi.kz</Text>
+        </View>
+        <Ionicons name="cart-outline" size={24} color="#666" />
+      </View>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <View style={styles.banner}>
+        <Text style={styles.bannerTitle}>KASPI ЖҰМА</Text>
+        <Text style={styles.bannerText}>Сейчас самое время!</Text>
+      </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <View style={styles.services}>
+        <View style={styles.serviceItem}><Ionicons name="bag-outline" size={28} color="#E50012" /><Text>Магазин</Text></View>
+        <View style={styles.serviceItem}><Ionicons name="card-outline" size={28} color="#E50012" /><Text>Мой Банк</Text></View>
+        <View style={styles.serviceItem}><Ionicons name="receipt-outline" size={28} color="#E50012" /><Text>Платежи</Text></View>
+        <View style={styles.serviceItem}><Ionicons name="swap-horizontal" size={28} color="#E50012" /><Text>Переводы</Text></View>
+      </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <View style={styles.services}>
+        <View style={styles.serviceItem}><Ionicons name="swap-horizontal" size={28} color="#E50012" /><Text>Magnum</Text></View>
+        <View style={styles.serviceItem}><Ionicons name="swap-horizontal" size={28} color="#E50012" /><Text>Travel</Text></View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <Pressable
+          onPress={() => {
+            setCurrentScreen("loading");
+            setTimeout(() => {
+              setCurrentScreen("gosuslugi");
+            }, 1000);
+          }}
+        >
+          <View style={styles.serviceItem}>
+            <Ionicons name="document-text-outline" size={28} color="#E50012" />
+            <Text style={{ fontWeight: "600" }}>Госуслуги</Text>
+          </View>
+        </Pressable>
+
+        <View style={styles.serviceItem}><Ionicons name="swap-horizontal" size={28} color="#E50012" /><Text>Работа</Text></View>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  container: { flex: 1, backgroundColor: "#fff", paddingTop: 40, paddingHorizontal: 16 },
+  searchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  searchBox: { flex: 1, height: 40, backgroundColor: "#f3f3f3", borderRadius: 8, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, marginRight: 10 },
+  searchText: { marginLeft: 8, color: "#999" },
+  banner: { marginTop: 15, backgroundColor: "#E50012", borderRadius: 12, padding: 16 },
+  bannerTitle: { color: "white", fontSize: 26, fontWeight: "700" },
+  bannerText: { color: "white", marginTop: 5 },
+  services: { marginTop: 20, flexDirection: "row", justifyContent: "space-around" },
+  serviceItem: { alignItems: "center" },
 });
