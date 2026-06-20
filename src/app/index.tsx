@@ -34,7 +34,6 @@ export default function Home() {
   }
 
   return (
-    // ... код главной страницы Kaspi (остается без изменений) ...
     <View style={styles.container}>
       <View style={styles.searchRow}>
         <View style={styles.searchBox}>
@@ -81,7 +80,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff", paddingTop: 40, paddingHorizontal: 16 },
+  container: { flex: 1, backgroundColor: "#fff", paddingTop: 10, paddingHorizontal: 16 },
   searchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   searchBox: { flex: 1, height: 40, backgroundColor: "#f3f3f3", borderRadius: 8, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, marginRight: 10 },
   searchText: { marginLeft: 8, color: "#999" },
